@@ -1,0 +1,29 @@
+# SignalWatch — Risk Scoring Configuration
+#
+# Formula:
+#   risk_score = 100 * (
+#       w_frequency * normalized(event_count) +
+#       w_severity  * normalized(avg_severity_weighted) +
+#       w_recency   * recency_decay(days_since_last_event) +
+#       w_diversity * normalized(category_diversity)
+#   )
+#
+# Each component is normalized to [0, 1] via min-max across the company population.
+# Final score is in [0, 100].
+
+weights:
+  w_frequency: 0.30
+  w_severity: 0.30
+  w_recency: 0.20
+  w_diversity: 0.20
+
+# Recency decay: score = max(0, 1 - days_since / half_life_days)
+# Events older than half_life_days contribute 0 recency.
+recency:
+  half_life_days: 180
+  reference_date: null  # null = use current date; set to "2026-07-24" for reproducibility
+
+# Output scale
+scale:
+  min: 0
+  max: 100

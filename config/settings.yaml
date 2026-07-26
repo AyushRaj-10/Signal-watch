@@ -1,0 +1,49 @@
+# SignalWatch — Pipeline Settings
+
+# Mock API
+mock_api:
+  base_url: "http://localhost:9000"
+  events_endpoint: "/api/v1/events"
+  health_endpoint: "/health"
+  page_size: 50
+  max_retries: 3
+  retry_backoff_base: 1.0  # seconds, exponential backoff multiplier
+  request_timeout: 10  # seconds
+
+# Data paths
+data:
+  raw_csv: "data/raw/events.csv"
+  events_api_json: "events_api.json"  # fallback if mock API unreachable
+
+# Output paths
+outputs:
+  final_parquet: "outputs/final_dataset.parquet"
+  final_csv: "outputs/final_dataset.csv"
+  quarantine_csv: "outputs/quarantine.csv"
+  dedup_report: "outputs/dedup_report.json"
+  charts_dir: "outputs/charts"
+
+# Cleaning
+cleaning:
+  min_year: 1990
+  max_future_days: 7  # reject dates more than N days in the future
+  severity_range: [1, 5]
+  confidence_range: [0.0, 1.0]
+  canonical_categories:
+    - cybersecurity
+    - legal_regulatory
+    - financial
+    - supply_chain
+    - leadership
+    - fraud_reputation
+
+# Deduplication
+dedup:
+  date_window_days: 3
+  fuzzy_threshold: 90  # rapidfuzz token_sort_ratio threshold
+  description_similarity_threshold: 85
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(name)-25s | %(levelname)-7s | %(message)s"
